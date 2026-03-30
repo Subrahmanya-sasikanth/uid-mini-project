@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NexBank — Premium Banking</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+/* ── RESET & VARIABLES ── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg:          #0a0a0f;
+  --bg2:         #111118;
+  --bg3:         #18181f;
+  --surface:     rgba(255,255,255,0.04);
+  --surface2:    rgba(255,255,255,0.08);
+  --border:      rgba(255,255,255,0.08);
+  --border2:     rgba(255,255,255,0.14);
+  --text:        #f0f0f8;
+  --text2:       #9090a8;
+  --text3:       #5a5a72;
+  --accent:      #7c6af7;
+  --accent2:     #a78bfa;
+  --accent3:     #c4b5fd;
+  --green:       #34d399;
+  --red:         #f87171;
+  --gold:        #fbbf24;
+  --card-glow:   rgba(124,106,247,0.15);
+}
+
+[data-theme="light"] {
+  --bg:          #f4f3ff;
+  --bg2:         #eceaff;
+  --bg3:         #ffffff;
+  --surface:     rgba(0,0,0,0.04);
+  --surface2:    rgba(0,0,0,0.07);
+  --border:      rgba(0,0,0,0.08);
+  --border2:     rgba(0,0,0,0.14);
+  --text:        #1a1a2e;
+  --text2:       #5a5a7a;
+  --text3:       #9090b0;
+  --card-glow:   rgba(124,106,247,0.12);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background 0.4s, color 0.4s;
+}
+
+/* ── NOISE OVERLAY ── */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:0; opacity:0.4;
+}
+
+/* ══════════════════════════════════════
+   LOGIN SCREEN
+══════════════════════════════════════ */
+#login-screen {
+  position:fixed; inset:0; z-index:1000;
+  display:flex; align-items:center; justify-content:center;
+  background: var(--bg);
+  overflow:hidden;
+}
+
+.login-orb {
+  position:absolute;
+  border-radius:50%;
+  filter:blur(80px);
+  animation: orbFloat 8s ease-in-out infinite;
+}
+.login-orb.o1 { width:500px;height:500px; background:rgba(124,106,247,0.25); top:-100px; left:-100px; animation-delay:0s; }
+.login-orb.o2 { width:400px;height:400px; background:rgba(52,211,153,0.12); bottom:-80px; right:-80px; animation-delay:-4s; }
+.login-orb.o3 { width:300px;height:300px; background:rgba(251,191,36,0.1); top:50%; left:50%; transform:translate(-50%,-50%); animation-delay:-2s; }
+
+@keyframes orbFloat {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33%  { transform: translate(30px,-20px) scale(1.05); }
+  66%  { transform: translate(-20px,30px) scale(0.95); }
+}
+
+.login-card {
+  position:relative; z-index:2;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border2);
+  border-radius: 28px;
+  padding: 52px 48px;
+  width: 420px;
+  backdrop-filter: blur(40px);
+  box-shadow: 0 32px 80px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+  animation: cardIn 0.8s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+
+@keyframes cardIn {
+  from { opacity:0; transform:translateY(40px) scale(0.95); }
+  to   { opacity:1; transform:translateY(0) scale(1); }
+}
+
+.login-logo {
+  display:flex; align-items:center; gap:12px; margin-bottom:36px;
+}
+.login-logo .logo-icon {
+  width:48px; height:48px; background:var(--accent);
+  border-radius:14px; display:flex; align-items:center; justify-content:center;
+  font-size:20px; box-shadow: 0 8px 24px rgba(124,106,247,0.4);
+}
+.login-logo .logo-text { font-family:'Syne',sans-serif; font-size:26px; font-weight:800; letter-spacing:-0.5px; }
+.login-logo .logo-text span { color:var(--accent2); }
+
+.login-card h2 { font-family:'Syne',sans-serif; font-size:22px; font-weight:700; margin-bottom:6px; }
+.login-card p  { color:var(--text2); font-size:14px; margin-bottom:32px; }
+
+.input-group {
+  position:relative; margin-bottom:16px;
+}
+.input-group i {
+  position:absolute; left:16px; top:50%; transform:translateY(-50%);
+  color:var(--text3); font-size:14px; transition:color 0.3s;
+}
+.input-group input {
+  width:100%; padding:14px 16px 14px 42px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius:14px;
+  color: var(--text); font-family:'DM Sans',sans-serif; font-size:14px;
+  outline:none; transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+}
+.input-group input::placeholder { color:var(--text3); }
+.input-group input:focus {
+  border-color:var(--accent);
+  box-shadow: 0 0 0 3px rgba(124,106,247,0.15);
+  background: var(--surface);
+}
+.input-group input:focus ~ i, .input-group:focus-within i { color:var(--accent2); }
+
+.login-demo-hint {
+  font-size:12px; color:var(--text3); text-align:center; margin-bottom:20px;
+  background: var(--surface); border-radius:8px; padding:8px 12px;
+}
+.login-demo-hint b { color:var(--accent3); }
+
+.btn-primary {
+  width:100%; padding:15px;
+  background: linear-gradient(135deg, var(--accent), #9f7aea);
+  border:none; border-radius:14px;
+  color:#fff; font-family:'Syne',sans-serif; font-size:15px; font-weight:700;
+  cursor:pointer; letter-spacing:0.3px;
+  transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+  position:relative; overflow:hidden;
+}
+.btn-primary::before {
+  content:''; position:absolute; inset:0;
+  background: linear-gradient(135deg, transparent, rgba(255,255,255,0.15), transparent);
+  transform: translateX(-100%); transition: transform 0.5s;
+}
+.btn-primary:hover::before { transform:translateX(100%); }
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 12px 32px rgba(124,106,247,0.45); filter:brightness(1.1); }
+.btn-primary:active { transform:translateY(0); }
+
+.login-error {
+  color:var(--red); font-size:13px; text-align:center;
+  margin-top:12px; height:18px; transition:opacity 0.3s;
+}
+
+/* ══════════════════════════════════════
+   MAIN DASHBOARD
+══════════════════════════════════════ */
+#dashboard { display:none; min-height:100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  position:fixed; top:0; left:0; bottom:0; width:260px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display:flex; flex-direction:column;
+  padding: 28px 20px;
+  z-index:100;
+  transition: transform 0.3s ease, background 0.4s;
+}
+
+.sidebar-logo {
+  display:flex; align-items:center; gap:10px; margin-bottom:36px; padding:0 8px;
+}
+.sidebar-logo .s-icon {
+  width:38px; height:38px; background:var(--accent);
+  border-radius:10px; display:flex; align-items:center; justify-content:center;
+  font-size:16px; box-shadow:0 4px 16px rgba(124,106,247,0.35);
+}
+.sidebar-logo span { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; }
+.sidebar-logo span em { color:var(--accent2); font-style:normal; }
+
+.nav-section { font-size:10px; font-weight:600; letter-spacing:1.5px; color:var(--text3); text-transform:uppercase; padding:0 10px; margin-bottom:8px; margin-top:24px; }
+
+.nav-item {
+  display:flex; align-items:center; gap:12px;
+  padding:11px 12px; border-radius:12px;
+  font-size:14px; font-weight:500; color:var(--text2);
+  cursor:pointer; transition:all 0.2s; margin-bottom:2px;
+  position:relative;
+}
+.nav-item i { width:20px; text-align:center; font-size:15px; transition:color 0.2s; }
+.nav-item:hover { background:var(--surface2); color:var(--text); }
+.nav-item.active {
+  background: linear-gradient(135deg, rgba(124,106,247,0.2), rgba(124,106,247,0.08));
+  color:var(--accent3); border:1px solid rgba(124,106,247,0.2);
+}
+.nav-item.active i { color:var(--accent2); }
+.nav-item .badge {
+  margin-left:auto; background:var(--accent); color:#fff;
+  font-size:10px; font-weight:700; padding:2px 7px; border-radius:20px;
+}
+
+.sidebar-bottom { margin-top:auto; }
+.user-chip {
+  display:flex; align-items:center; gap:10px;
+  padding:12px; border-radius:14px;
+  background:var(--surface); border:1px solid var(--border);
+  cursor:pointer; transition:background 0.2s;
+}
+.user-chip:hover { background:var(--surface2); }
+.user-avatar {
+  width:36px; height:36px; border-radius:10px;
+  background: linear-gradient(135deg, var(--accent), #9f7aea);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Syne',sans-serif; font-size:15px; font-weight:800; color:#fff;
+  flex-shrink:0;
+}
+.user-info { flex:1; overflow:hidden; }
+.user-name { font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.user-role { font-size:11px; color:var(--text3); }
+
+/* ── TOPBAR ── */
+.topbar {
+  position:fixed; top:0; left:260px; right:0; height:70px;
+  background: rgba(var(--bg-raw, 10,10,15), 0.8);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 32px; z-index:90;
+  transition:background 0.4s, border-color 0.4s;
+}
+[data-theme="light"] .topbar { background:rgba(244,243,255,0.85); }
+
+.topbar-left h1 { font-family:'Syne',sans-serif; font-size:20px; font-weight:700; }
+.topbar-left p  { font-size:12px; color:var(--text2); margin-top:1px; }
+
+.topbar-right { display:flex; align-items:center; gap:12px; }
+
+.icon-btn {
+  width:38px; height:38px; border-radius:10px;
+  background:var(--surface); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:15px; color:var(--text2);
+  transition:all 0.2s; position:relative;
+}
+.icon-btn:hover { background:var(--surface2); color:var(--text); border-color:var(--border2); }
+.icon-btn .notif-dot {
+  position:absolute; top:7px; right:7px;
+  width:7px; height:7px; background:var(--accent); border-radius:50%;
+  border:1.5px solid var(--bg2);
+}
+
+.theme-toggle {
+  width:56px; height:30px; border-radius:20px;
+  background:var(--surface2); border:1px solid var(--border);
+  cursor:pointer; position:relative; transition:background 0.3s;
+}
+.theme-toggle::after {
+  content:''; position:absolute;
+  top:3px; left:3px; width:22px; height:22px;
+  border-radius:50%; background:var(--accent);
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), background 0.3s;
+  box-shadow:0 2px 8px rgba(124,106,247,0.4);
+}
+[data-theme="light"] .theme-toggle::after { transform:translateX(26px); }
+
+/* ── MAIN CONTENT ── */
+.main {
+  margin-left:260px; padding-top:70px; min-height:100vh;
+  transition: margin-left 0.3s;
+}
+
+.content { padding:32px; }
+
+/* ── SECTIONS ── */
+.section { display:none; animation: sectionIn 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+.section.active { display:block; }
+
+@keyframes sectionIn {
+  from { opacity:0; transform:translateY(16px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── STATS CARDS ROW ── */
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin-bottom:28px; }
+
+.stat-card {
+  background: var(--bg3);
+  border:1px solid var(--border);
+  border-radius:20px; padding:24px;
+  position:relative; overflow:hidden;
+  cursor:default;
+  transition:transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+  animation: cardRise 0.6s cubic-bezier(0.22,1,0.36,1) both;
+}
+.stat-card:hover { transform:translateY(-4px); box-shadow:0 20px 48px rgba(0,0,0,0.25); border-color:var(--border2); }
+
+.stat-card::before {
+  content:''; position:absolute; top:-40px; right:-40px;
+  width:120px; height:120px; border-radius:50%;
+  opacity:0.12; transition:opacity 0.3s;
+}
+.stat-card:hover::before { opacity:0.2; }
+.stat-card.c1::before { background:var(--accent); }
+.stat-card.c2::before { background:var(--green); }
+.stat-card.c3::before { background:var(--gold); }
+.stat-card.c4::before { background:var(--red); }
+
+@keyframes cardRise {
+  from { opacity:0; transform:translateY(24px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.stat-card:nth-child(1){animation-delay:0.05s}
+.stat-card:nth-child(2){animation-delay:0.1s}
+.stat-card:nth-child(3){animation-delay:0.15s}
+.stat-card:nth-child(4){animation-delay:0.2s}
+
+.stat-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.stat-icon { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:16px; }
+.c1 .stat-icon { background:rgba(124,106,247,0.15); color:var(--accent2); }
+.c2 .stat-icon { background:rgba(52,211,153,0.15); color:var(--green); }
+.c3 .stat-icon { background:rgba(251,191,36,0.15); color:var(--gold); }
+.c4 .stat-icon { background:rgba(248,113,113,0.15); color:var(--red); }
+
+.stat-change { font-size:11px; font-weight:600; padding:3px 8px; border-radius:20px; }
+.stat-change.up   { background:rgba(52,211,153,0.12); color:var(--green); }
+.stat-change.down { background:rgba(248,113,113,0.12); color:var(--red); }
+
+.stat-value { font-family:'Syne',sans-serif; font-size:26px; font-weight:800; margin-bottom:4px; letter-spacing:-0.5px; }
+.stat-label { font-size:12px; color:var(--text2); }
+
+/* ── BOTTOM GRID ── */
+.dashboard-grid { display:grid; grid-template-columns:1fr 340px; gap:20px; }
+
+/* ── CARD (generic) ── */
+.card {
+  background:var(--bg3); border:1px solid var(--border); border-radius:20px;
+  padding:24px; transition:border-color 0.3s;
+}
+.card:hover { border-color:var(--border2); }
+.card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+.card-title { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; }
+.card-sub { font-size:12px; color:var(--text3); margin-top:2px; }
+.view-all { font-size:12px; color:var(--accent2); cursor:pointer; font-weight:500; transition:color 0.2s; }
+.view-all:hover { color:var(--accent3); }
+
+/* ── TRANSACTIONS ── */
+.tx-item {
+  display:flex; align-items:center; gap:14px;
+  padding:12px 0; border-bottom:1px solid var(--border);
+  animation: txIn 0.4s ease both;
+}
+.tx-item:last-child { border-bottom:none; }
+@keyframes txIn {
+  from { opacity:0; transform:translateX(-12px); }
+  to   { opacity:1; transform:translateX(0); }
+}
+
+.tx-icon { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+.tx-info { flex:1; }
+.tx-name { font-size:13px; font-weight:600; margin-bottom:2px; }
+.tx-date { font-size:11px; color:var(--text3); }
+.tx-amount { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; }
+.tx-amount.credit { color:var(--green); }
+.tx-amount.debit  { color:var(--red); }
+
+/* ── MINI CHART ── */
+.mini-chart { display:flex; align-items:flex-end; gap:5px; height:60px; margin:16px 0 8px; }
+.mini-bar {
+  flex:1; border-radius:6px 6px 0 0;
+  background: linear-gradient(to top, var(--accent), var(--accent2));
+  opacity:0.7; transition:opacity 0.2s, height 0.8s cubic-bezier(0.22,1,0.36,1);
+  animation: barGrow 0.8s cubic-bezier(0.22,1,0.36,1) both;
+}
+.mini-bar:hover { opacity:1; }
+@keyframes barGrow { from { transform:scaleY(0); transform-origin:bottom; } to { transform:scaleY(1); } }
+.mini-bar:nth-child(1){animation-delay:0.05s}
+.mini-bar:nth-child(2){animation-delay:0.1s}
+.mini-bar:nth-child(3){animation-delay:0.15s}
+.mini-bar:nth-child(4){animation-delay:0.2s}
+.mini-bar:nth-child(5){animation-delay:0.25s}
+.mini-bar:nth-child(6){animation-delay:0.3s}
+.mini-bar:nth-child(7){animation-delay:0.35s}
+
+.chart-labels { display:flex; gap:5px; }
+.chart-labels span { flex:1; font-size:10px; color:var(--text3); text-align:center; }
+
+/* ── PROGRESS ── */
+.goal-item { margin-bottom:18px; }
+.goal-item:last-child { margin-bottom:0; }
+.goal-row { display:flex; justify-content:space-between; font-size:13px; margin-bottom:8px; }
+.goal-row span:last-child { color:var(--text2); font-size:12px; }
+.progress-track { height:7px; background:var(--surface2); border-radius:20px; overflow:hidden; }
+.progress-fill {
+  height:100%; border-radius:20px;
+  transition: width 1.2s cubic-bezier(0.22,1,0.36,1);
+  animation: fillAnim 1.2s cubic-bezier(0.22,1,0.36,1) both;
+  animation-delay:0.3s;
+}
+@keyframes fillAnim { from { width:0!important; } }
+.pf1 { background: linear-gradient(to right, var(--accent), var(--accent2)); }
+.pf2 { background: linear-gradient(to right, var(--green), #86efac); }
+.pf3 { background: linear-gradient(to right, var(--gold), #fde68a); }
+
+/* ── QUICK ACTIONS ── */
+.quick-actions { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:28px; }
+.qa-btn {
+  background:var(--bg3); border:1px solid var(--border); border-radius:16px;
+  padding:18px 12px; text-align:center; cursor:pointer;
+  transition:all 0.25s; animation: cardRise 0.5s ease both;
+}
+.qa-btn:nth-child(1){animation-delay:0.05s}
+.qa-btn:nth-child(2){animation-delay:0.1s}
+.qa-btn:nth-child(3){animation-delay:0.15s}
+.qa-btn:nth-child(4){animation-delay:0.2s}
+.qa-btn:hover { background:var(--surface2); border-color:var(--accent); transform:translateY(-3px); box-shadow:0 8px 24px rgba(124,106,247,0.15); }
+.qa-icon { width:44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:18px; margin:0 auto 10px; }
+.qa-label { font-size:12px; font-weight:600; color:var(--text2); }
+
+/* ── TRANSFER FORM ── */
+.transfer-form { display:flex; flex-direction:column; gap:14px; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.form-group { display:flex; flex-direction:column; gap:6px; }
+.form-group label { font-size:12px; font-weight:600; color:var(--text2); text-transform:uppercase; letter-spacing:0.8px; }
+.form-group input, .form-group select {
+  background:var(--surface); border:1px solid var(--border); border-radius:12px;
+  padding:12px 14px; color:var(--text); font-family:'DM Sans',sans-serif; font-size:14px;
+  outline:none; transition:border-color 0.3s, box-shadow 0.3s;
+}
+.form-group select option { background:var(--bg3); }
+.form-group input:focus, .form-group select:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(124,106,247,0.12); }
+.form-group input::placeholder { color:var(--text3); }
+
+.btn-send {
+  padding:14px; background:linear-gradient(135deg, var(--accent), #9f7aea);
+  border:none; border-radius:14px; color:#fff;
+  font-family:'Syne',sans-serif; font-size:15px; font-weight:700;
+  cursor:pointer; transition:transform 0.2s, box-shadow 0.2s, filter 0.2s;
+  position:relative; overflow:hidden;
+}
+.btn-send::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg, transparent, rgba(255,255,255,0.15), transparent);
+  transform:translateX(-100%); transition:transform 0.5s;
+}
+.btn-send:hover::before { transform:translateX(100%); }
+.btn-send:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(124,106,247,0.4); filter:brightness(1.1); }
+
+/* ── TOAST ── */
+#toast {
+  position:fixed; bottom:32px; right:32px;
+  background:var(--bg3); border:1px solid var(--border);
+  border-radius:16px; padding:16px 20px;
+  display:flex; align-items:center; gap:12px;
+  box-shadow:0 16px 48px rgba(0,0,0,0.3);
+  transform:translateY(100px); opacity:0;
+  transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  z-index:9999; min-width:260px;
+}
+#toast.show { transform:translateY(0); opacity:1; }
+#toast .toast-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+#toast .toast-icon.success { background:rgba(52,211,153,0.15); color:var(--green); }
+#toast .toast-icon.error   { background:rgba(248,113,113,0.15); color:var(--red); }
+#toast .toast-msg { font-size:13px; font-weight:500; }
+#toast .toast-sub { font-size:11px; color:var(--text3); margin-top:2px; }
+
+/* ── FULL TRANSACTIONS PAGE ── */
+.tx-filters { display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; align-items:center; }
+.filter-chip {
+  padding:7px 16px; border-radius:20px; font-size:12px; font-weight:600;
+  border:1px solid var(--border); background:var(--surface);
+  cursor:pointer; transition:all 0.2s; color:var(--text2);
+}
+.filter-chip:hover { border-color:var(--accent); color:var(--text); }
+.filter-chip.active { background:rgba(124,106,247,0.15); border-color:var(--accent); color:var(--accent2); }
+
+.tx-table { width:100%; border-collapse:collapse; }
+.tx-table th { font-size:11px; font-weight:600; color:var(--text3); text-transform:uppercase; letter-spacing:0.8px; padding:10px 16px; text-align:left; border-bottom:1px solid var(--border); }
+.tx-table td { padding:14px 16px; border-bottom:1px solid var(--border); font-size:13px; vertical-align:middle; }
+.tx-table tr:last-child td { border-bottom:none; }
+.tx-table tr:hover td { background:var(--surface); }
+.tx-table tr { transition:background 0.15s; animation: txIn 0.4s ease both; }
+
+.status-chip { padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; }
+.status-chip.done { background:rgba(52,211,153,0.12); color:var(--green); }
+.status-chip.pend { background:rgba(251,191,36,0.12); color:var(--gold); }
+.status-chip.fail { background:rgba(248,113,113,0.12); color:var(--red); }
+
+/* ── PROFILE PAGE ── */
+.profile-hero {
+  background: linear-gradient(135deg, var(--bg3), var(--bg2));
+  border:1px solid var(--border); border-radius:24px; padding:32px;
+  display:flex; align-items:center; gap:24px; margin-bottom:24px;
+  position:relative; overflow:hidden;
+}
+.profile-hero::before {
+  content:''; position:absolute; top:-60px; right:-60px;
+  width:200px; height:200px; border-radius:50%;
+  background:var(--accent); opacity:0.06;
+}
+.profile-avatar-big {
+  width:80px; height:80px; border-radius:20px;
+  background: linear-gradient(135deg, var(--accent), #9f7aea);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Syne',sans-serif; font-size:32px; font-weight:800; color:#fff;
+  flex-shrink:0; box-shadow:0 8px 24px rgba(124,106,247,0.35);
+}
+.profile-details h2 { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; }
+.profile-details p { color:var(--text2); font-size:13px; margin-top:4px; }
+.profile-badge { display:inline-flex; align-items:center; gap:6px; margin-top:10px; padding:5px 12px; background:rgba(52,211,153,0.12); border-radius:20px; color:var(--green); font-size:12px; font-weight:600; }
+
+.profile-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.info-row { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--border); }
+.info-row:last-child { border-bottom:none; }
+.info-label { font-size:12px; color:var(--text3); font-weight:600; text-transform:uppercase; letter-spacing:0.6px; }
+.info-val { font-size:13px; font-weight:500; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border2); border-radius:10px; }
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px) {
+  .stats-row { grid-template-columns:1fr 1fr; }
+  .dashboard-grid { grid-template-columns:1fr; }
+  .quick-actions { grid-template-columns:repeat(2,1fr); }
+  .form-row { grid-template-columns:1fr; }
+  .profile-grid { grid-template-columns:1fr; }
+}
+@media(max-width:640px) {
+  .stats-row { grid-template-columns:1fr; }
+  .sidebar { transform:translateX(-100%); }
+  .main, .topbar { left:0; margin-left:0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ LOGIN ══════════════════ -->
+<div id="login-screen">
+  <div class="login-orb o1"></div>
+  <div class="login-orb o2"></div>
+  <div class="login-orb o3"></div>
+
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon">💎</div>
+      <div class="logo-text">Nex<span>Bank</span></div>
+    </div>
+    <h2>Welcome back</h2>
+    <p>Sign in to your premium banking dashboard</p>
+
+    <div class="input-group">
+      <input type="text" id="loginUser" placeholder="Username" autocomplete="off"/>
+      <i class="fa fa-user"></i>
+    </div>
+    <div class="input-group">
+      <input type="password" id="loginPass" placeholder="Password"/>
+      <i class="fa fa-lock"></i>
+    </div>
+
+    <div class="login-demo-hint">
+      Demo credentials — User: <b>admin</b> &nbsp;|&nbsp; Pass: <b>1234</b>
+    </div>
+
+    <button class="btn-primary" onclick="doLogin()">
+      <i class="fa fa-arrow-right-to-bracket" style="margin-right:8px"></i>Sign In
+    </button>
+    <div class="login-error" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- ══════════════════ DASHBOARD ══════════════════ -->
+<div id="dashboard">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="s-icon">💎</div>
+      <span>Nex<em>Bank</em></span>
+    </div>
+
+    <div class="nav-section">Main</div>
+    <div class="nav-item active" onclick="showSection('overview',this)"><i class="fa fa-chart-pie"></i> Overview</div>
+    <div class="nav-item" onclick="showSection('transactions',this)"><i class="fa fa-arrow-right-arrow-left"></i> Transactions <span class="badge" id="tx-badge">12</span></div>
+    <div class="nav-item" onclick="showSection('transfer',this)"><i class="fa fa-paper-plane"></i> Transfer</div>
+
+    <div class="nav-section">Account</div>
+    <div class="nav-item" onclick="showSection('analytics',this)"><i class="fa fa-chart-line"></i> Analytics</div>
+    <div class="nav-item" onclick="showSection('profile',this)"><i class="fa fa-circle-user"></i> Profile</div>
+
+    <div class="sidebar-bottom">
+      <div class="user-chip" onclick="showSection('profile',null)">
+        <div class="user-avatar" id="sidebar-av">A</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-name">Admin User</div>
+          <div class="user-role">Premium Member</div>
+        </div>
+        <i class="fa fa-chevron-right" style="color:var(--text3);font-size:11px"></i>
+      </div>
+    </div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 id="page-title">Overview</h1>
+      <p id="page-date"></p>
+    </div>
+    <div class="topbar-right">
+      <div class="icon-btn" onclick="showSection('transactions',null)">
+        <i class="fa fa-bell"></i>
+        <span class="notif-dot"></span>
+      </div>
+      <div class="icon-btn"><i class="fa fa-magnifying-glass"></i></div>
+      <div class="theme-toggle" onclick="toggleTheme()" title="Toggle theme"></div>
+      <div class="icon-btn" onclick="doLogout()" title="Logout"><i class="fa fa-right-from-bracket"></i></div>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <main class="main">
+    <div class="content">
+
+      <!-- ── OVERVIEW ── -->
+      <section class="section active" id="sec-overview">
+
+        <!-- Quick actions -->
+        <div class="quick-actions">
+          <div class="qa-btn" onclick="showSection('transfer',document.querySelector('[onclick*=transfer]'))">
+            <div class="qa-icon" style="background:rgba(124,106,247,0.15);color:var(--accent2)"><i class="fa fa-paper-plane"></i></div>
+            <div class="qa-label">Send</div>
+          </div>
+          <div class="qa-btn" onclick="receiveDemo()">
+            <div class="qa-icon" style="background:rgba(52,211,153,0.15);color:var(--green)"><i class="fa fa-arrow-down"></i></div>
+            <div class="qa-label">Receive</div>
+          </div>
+          <div class="qa-btn">
+            <div class="qa-icon" style="background:rgba(251,191,36,0.15);color:var(--gold)"><i class="fa fa-credit-card"></i></div>
+            <div class="qa-label">Cards</div>
+          </div>
+          <div class="qa-btn">
+            <div class="qa-icon" style="background:rgba(248,113,113,0.15);color:var(--red)"><i class="fa fa-qrcode"></i></div>
+            <div class="qa-label">Scan QR</div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-card c1">
+            <div class="stat-header">
+              <div class="stat-icon"><i class="fa fa-wallet"></i></div>
+              <span class="stat-change up" id="bal-change">+2.4%</span>
+            </div>
+            <div class="stat-value">₹<span id="main-balance">24,500</span></div>
+            <div class="stat-label">Total Balance</div>
+          </div>
+          <div class="stat-card c2">
+            <div class="stat-header">
+              <div class="stat-icon"><i class="fa fa-arrow-down"></i></div>
+              <span class="stat-change up">+8.1%</span>
+            </div>
+            <div class="stat-value">₹<span id="income-val">12,200</span></div>
+            <div class="stat-label">Monthly Income</div>
+          </div>
+          <div class="stat-card c3">
+            <div class="stat-header">
+              <div class="stat-icon"><i class="fa fa-arrow-up"></i></div>
+              <span class="stat-change down">-3.5%</span>
+            </div>
+            <div class="stat-value">₹<span id="expense-val">4,800</span></div>
+            <div class="stat-label">Monthly Expenses</div>
+          </div>
+          <div class="stat-card c4">
+            <div class="stat-header">
+              <div class="stat-icon"><i class="fa fa-piggy-bank"></i></div>
+              <span class="stat-change up">+5.2%</span>
+            </div>
+            <div class="stat-value">₹<span id="savings-val">7,400</span></div>
+            <div class="stat-label">Total Savings</div>
+          </div>
+        </div>
+
+        <!-- Grid -->
+        <div class="dashboard-grid">
+          <!-- Left col -->
+          <div style="display:flex;flex-direction:column;gap:20px">
+
+            <!-- Spending chart -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Spending Overview</div>
+                  <div class="card-sub">Last 7 weeks</div>
+                </div>
+                <span class="view-all" onclick="showSection('analytics',null)">View Analytics →</span>
+              </div>
+              <div class="mini-chart" id="chart-bars"></div>
+              <div class="chart-labels" id="chart-labels"></div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Recent Transactions</div>
+                  <div class="card-sub">Today's activity</div>
+                </div>
+                <span class="view-all" onclick="showSection('transactions',null)">See all →</span>
+              </div>
+              <div id="recent-tx"></div>
+            </div>
+
+          </div>
+
+          <!-- Right col -->
+          <div style="display:flex;flex-direction:column;gap:20px">
+
+            <!-- Goals -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Savings Goals</div>
+              </div>
+              <div class="goal-item">
+                <div class="goal-row"><span>Emergency Fund</span><span>₹8,000 / ₹10,000</span></div>
+                <div class="progress-track"><div class="progress-fill pf1" style="width:80%"></div></div>
+              </div>
+              <div class="goal-item">
+                <div class="goal-row"><span>Vacation Trip</span><span>₹3,200 / ₹8,000</span></div>
+                <div class="progress-track"><div class="progress-fill pf2" style="width:40%"></div></div>
+              </div>
+              <div class="goal-item">
+                <div class="goal-row"><span>New Laptop</span><span>₹5,500 / ₹7,000</span></div>
+                <div class="progress-track"><div class="progress-fill pf3" style="width:78%"></div></div>
+              </div>
+            </div>
+
+            <!-- Card widget -->
+            <div class="card" style="background:linear-gradient(135deg,#1d1b4b,#2d1b69);border-color:rgba(124,106,247,0.3)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px">
+                <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px;letter-spacing:1px">NEXBANK</div>
+                <i class="fa fa-credit-card" style="font-size:22px;color:var(--accent2)"></i>
+              </div>
+              <div style="font-size:14px;color:rgba(255,255,255,0.5);letter-spacing:0.5px;margin-bottom:6px">Card Number</div>
+              <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;letter-spacing:3px;margin-bottom:24px">4521 •••• •••• 8834</div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <div style="font-size:10px;color:rgba(255,255,255,0.5);letter-spacing:1px">CARD HOLDER</div>
+                  <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px;margin-top:2px" id="card-holder-name">ADMIN USER</div>
+                </div>
+                <div>
+                  <div style="font-size:10px;color:rgba(255,255,255,0.5);letter-spacing:1px">EXPIRES</div>
+                  <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px;margin-top:2px">12/28</div>
+                </div>
+                <div style="display:flex;gap:-6px">
+                  <div style="width:28px;height:28px;border-radius:50%;background:#f59e0b;opacity:0.9"></div>
+                  <div style="width:28px;height:28px;border-radius:50%;background:#ef4444;opacity:0.9;margin-left:-12px"></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ── TRANSACTIONS ── -->
+      <section class="section" id="sec-transactions">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">All Transactions</div>
+              <div class="card-sub" id="tx-count-label">Loading…</div>
+            </div>
+            <button onclick="exportTx()" style="padding:8px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text2);font-size:12px;cursor:pointer;font-weight:600">
+              <i class="fa fa-download"></i> Export
+            </button>
+          </div>
+          <div class="tx-filters">
+            <div class="filter-chip active" onclick="filterTx('all',this)">All</div>
+            <div class="filter-chip" onclick="filterTx('credit',this)">Credits</div>
+            <div class="filter-chip" onclick="filterTx('debit',this)">Debits</div>
+            <div class="filter-chip" onclick="filterTx('done',this)">Completed</div>
+            <div class="filter-chip" onclick="filterTx('pend',this)">Pending</div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="tx-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>Description</th><th>Date & Time</th><th>Category</th><th>Amount</th><th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="tx-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── TRANSFER ── -->
+      <section class="section" id="sec-transfer">
+        <div style="max-width:600px">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Send Money</div>
+                <div class="card-sub">Balance: ₹<span id="transfer-balance">24,500</span></div>
+              </div>
+              <div class="stat-icon" style="background:rgba(124,106,247,0.15);color:var(--accent2)"><i class="fa fa-paper-plane"></i></div>
+            </div>
+            <div class="transfer-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Recipient Name</label>
+                  <input type="text" id="rec-name" placeholder="e.g. Rahul Kumar"/>
+                </div>
+                <div class="form-group">
+                  <label>Account / UPI</label>
+                  <input type="text" id="rec-acc" placeholder="e.g. rahul@upi"/>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Amount (₹)</label>
+                  <input type="number" id="send-amount" placeholder="0.00" min="1"/>
+                </div>
+                <div class="form-group">
+                  <label>Category</label>
+                  <select id="send-cat">
+                    <option>Food & Dining</option>
+                    <option>Shopping</option>
+                    <option>Travel</option>
+                    <option>Bills</option>
+                    <option>Entertainment</option>
+                    <option>Health</option>
+                    <option>Education</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Note (optional)</label>
+                <input type="text" id="send-note" placeholder="Add a note…"/>
+              </div>
+              <button class="btn-send" onclick="doSend()">
+                <i class="fa fa-paper-plane" style="margin-right:8px"></i>Send Money
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── ANALYTICS ── -->
+      <section class="section" id="sec-analytics">
+        <div class="stats-row" style="margin-bottom:28px">
+          <div class="stat-card c1">
+            <div class="stat-header"><div class="stat-icon"><i class="fa fa-chart-bar"></i></div><span class="stat-change up">+12%</span></div>
+            <div class="stat-value">₹<span id="an-income">12,200</span></div><div class="stat-label">This Month Income</div>
+          </div>
+          <div class="stat-card c3">
+            <div class="stat-header"><div class="stat-icon"><i class="fa fa-receipt"></i></div><span class="stat-change down">-5%</span></div>
+            <div class="stat-value">₹<span id="an-expense">4,800</span></div><div class="stat-label">This Month Expenses</div>
+          </div>
+          <div class="stat-card c2">
+            <div class="stat-header"><div class="stat-icon"><i class="fa fa-arrow-trend-up"></i></div><span class="stat-change up">+18%</span></div>
+            <div class="stat-value">₹7,400</div><div class="stat-label">Net Savings</div>
+          </div>
+          <div class="stat-card c4">
+            <div class="stat-header"><div class="stat-icon"><i class="fa fa-percent"></i></div></div>
+            <div class="stat-value">60.7%</div><div class="stat-label">Savings Rate</div>
+          </div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Monthly Spending</div></div>
+            <div id="analytics-chart" style="display:flex;align-items:flex-end;gap:8px;height:140px;margin-bottom:12px"></div>
+            <div id="analytics-labels" style="display:flex;gap:8px"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Spend by Category</div></div>
+            <div id="cat-bars"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── PROFILE ── -->
+      <section class="section" id="sec-profile">
+        <div class="profile-hero">
+          <div class="profile-avatar-big" id="prof-av">A</div>
+          <div class="profile-details">
+            <h2 id="prof-name">Admin User</h2>
+            <p id="prof-email">admin@nexbank.in</p>
+            <div class="profile-badge"><i class="fa fa-crown"></i> Premium Member</div>
+          </div>
+        </div>
+        <div class="profile-grid">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:16px">Personal Info</div>
+            <div class="info-row"><span class="info-label">Full Name</span><span class="info-val" id="pi-name">Admin User</span></div>
+            <div class="info-row"><span class="info-label">Username</span><span class="info-val" id="pi-user">admin</span></div>
+            <div class="info-row"><span class="info-label">Email</span><span class="info-val">admin@nexbank.in</span></div>
+            <div class="info-row"><span class="info-label">Phone</span><span class="info-val">+91 98765 43210</span></div>
+            <div class="info-row"><span class="info-label">KYC Status</span><span class="info-val" style="color:var(--green)">✓ Verified</span></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:16px">Account Details</div>
+            <div class="info-row"><span class="info-label">Account No.</span><span class="info-val">XXXX XXXX 8834</span></div>
+            <div class="info-row"><span class="info-label">IFSC</span><span class="info-val">NEXB0001234</span></div>
+            <div class="info-row"><span class="info-label">Account Type</span><span class="info-val">Premium Savings</span></div>
+            <div class="info-row"><span class="info-label">Branch</span><span class="info-val">Nagercoil Main</span></div>
+            <div class="info-row"><span class="info-label">Member Since</span><span class="info-val">Jan 2023</span></div>
+          </div>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:12px">
+          <button onclick="doLogout()" style="padding:12px 24px;background:rgba(248,113,113,0.1);border:1px solid var(--red);border-radius:12px;color:var(--red);font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s">
+            <i class="fa fa-right-from-bracket"></i> Logout
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- TOAST -->
+<div id="toast">
+  <div class="toast-icon success" id="toast-icon"><i class="fa fa-check"></i></div>
+  <div><div class="toast-msg" id="toast-msg">Done!</div><div class="toast-sub" id="toast-sub"></div></div>
+</div>
+
+<script>
+/* ══════════════════════════════════════
+   STATE
+══════════════════════════════════════ */
+let state = {
+  balance: 24500,
+  income:  12200,
+  expense: 4800,
+  savings: 7400,
+  user:    'admin',
+  fullName:'Admin User',
+  transactions: []
+};
+
+/* seed transactions */
+const seed = [
+  { id:1,  name:'Netflix Subscription',  cat:'Entertainment', type:'debit',  amt:649,  date:'2025-06-01 10:14', status:'done' },
+  { id:2,  name:'Salary Credit',          cat:'Income',        type:'credit', amt:12200, date:'2025-06-01 09:00', status:'done' },
+  { id:3,  name:'Swiggy Order',           cat:'Food & Dining', type:'debit',  amt:320,  date:'2025-06-02 13:22', status:'done' },
+  { id:4,  name:'Amazon Shopping',        cat:'Shopping',      type:'debit',  amt:1499, date:'2025-06-03 18:45', status:'done' },
+  { id:5,  name:'Electricity Bill',       cat:'Bills',         type:'debit',  amt:850,  date:'2025-06-04 11:00', status:'done' },
+  { id:6,  name:'Freelance Payment',      cat:'Income',        type:'credit', amt:3500, date:'2025-06-05 15:30', status:'done' },
+  { id:7,  name:'Movie Tickets',          cat:'Entertainment', type:'debit',  amt:480,  date:'2025-06-06 20:00', status:'done' },
+  { id:8,  name:'Uber Ride',              cat:'Travel',        type:'debit',  amt:220,  date:'2025-06-07 08:15', status:'done' },
+  { id:9,  name:'Pharmacy',              cat:'Health',        type:'debit',  amt:340,  date:'2025-06-07 14:00', status:'pend' },
+  { id:10, name:'Coffee & Snacks',        cat:'Food & Dining', type:'debit',  amt:185,  date:'2025-06-08 09:30', status:'done' },
+  { id:11, name:'Online Course',          cat:'Education',     type:'debit',  amt:999,  date:'2025-06-08 16:00', status:'pend' },
+  { id:12, name:'Rent Transfer',          cat:'Bills',         type:'debit',  amt:5000, date:'2025-06-09 10:00', status:'done' },
+];
+state.transactions = [...seed];
+
+const catIcons = {
+  'Income':'fa-arrow-down','Food & Dining':'fa-utensils','Shopping':'fa-bag-shopping',
+  'Travel':'fa-car','Bills':'fa-file-invoice','Entertainment':'fa-film',
+  'Health':'fa-heart-pulse','Education':'fa-book','Other':'fa-circle-question',
+};
+const catColors = {
+  'Income':'rgba(52,211,153,0.15)','Food & Dining':'rgba(251,191,36,0.15)',
+  'Shopping':'rgba(248,113,113,0.15)','Travel':'rgba(124,106,247,0.15)',
+  'Bills':'rgba(156,163,175,0.15)','Entertainment':'rgba(251,191,36,0.15)',
+  'Health':'rgba(248,113,113,0.15)','Education':'rgba(52,211,153,0.15)',
+  'Other':'rgba(255,255,255,0.08)',
+};
+const catIconColors = {
+  'Income':'var(--green)','Food & Dining':'var(--gold)','Shopping':'var(--red)',
+  'Travel':'var(--accent2)','Bills':'var(--text3)','Entertainment':'var(--gold)',
+  'Health':'var(--red)','Education':'var(--green)','Other':'var(--text2)',
+};
+
+/* ══════════════════════════════════════
+   LOGIN
+══════════════════════════════════════ */
+document.getElementById('loginPass').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+document.getElementById('loginUser').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  if(u==='admin' && p==='1234') {
+    document.getElementById('login-screen').style.opacity='0';
+    document.getElementById('login-screen').style.transition='opacity 0.6s';
+    setTimeout(()=>{ document.getElementById('login-screen').style.display='none'; }, 600);
+    document.getElementById('dashboard').style.display='block';
+    initDashboard(u);
+  } else {
+    const err = document.getElementById('loginErr');
+    err.textContent = 'Invalid credentials. Use admin / 1234';
+    err.style.opacity='1';
+    setTimeout(()=>err.style.opacity='0',3000);
+  }
+}
+
+function doLogout() {
+  document.getElementById('dashboard').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('login-screen').style.opacity='1';
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+}
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+function initDashboard(user) {
+  state.user = user;
+  state.fullName = user.charAt(0).toUpperCase() + user.slice(1) + ' User';
+
+  // date
+  document.getElementById('page-date').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  // user info
+  const initials = state.fullName.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('sidebar-av').textContent = initials;
+  document.getElementById('sidebar-name').textContent = state.fullName;
+  document.getElementById('prof-av').textContent = initials;
+  document.getElementById('prof-name').textContent = state.fullName;
+  document.getElementById('pi-name').textContent = state.fullName;
+  document.getElementById('pi-user').textContent = user;
+  document.getElementById('card-holder-name').textContent = state.fullName.toUpperCase();
+
+  renderStats();
+  renderChart();
+  renderRecentTx();
+  renderAllTx('all');
+  renderAnalytics();
+}
+
+/* ══════════════════════════════════════
+   STATS
+══════════════════════════════════════ */
+function renderStats() {
+  animateCount('main-balance', state.balance);
+  animateCount('income-val',   state.income);
+  animateCount('expense-val',  state.expense);
+  animateCount('savings-val',  state.savings);
+  document.getElementById('transfer-balance').textContent = fmt(state.balance);
+  document.getElementById('an-income').textContent  = fmt(state.income);
+  document.getElementById('an-expense').textContent = fmt(state.expense);
+  document.getElementById('tx-count-label').textContent = state.transactions.length + ' transactions found';
+  document.getElementById('tx-badge').textContent = state.transactions.length;
+}
+
+function animateCount(id, target) {
+  const el = document.getElementById(id);
+  let start=0, dur=1200, step=16;
+  const inc = target / (dur/step);
+  const timer = setInterval(()=>{
+    start = Math.min(start+inc, target);
+    el.textContent = fmt(Math.floor(start));
+    if(start>=target) clearInterval(timer);
+  },step);
+}
+
+function fmt(n) { return Number(n).toLocaleString('en-IN'); }
+
+/* ══════════════════════════════════════
+   CHART
+══════════════════════════════════════ */
+const chartData = [2100,3400,2800,4200,3600,4800,4100];
+const chartWeeks = ['W1','W2','W3','W4','W5','W6','W7'];
+
+function renderChart() {
+  const max = Math.max(...chartData);
+  const c = document.getElementById('chart-bars');
+  const l = document.getElementById('chart-labels');
+  c.innerHTML=''; l.innerHTML='';
+  chartData.forEach((v,i)=>{
+    const bar = document.createElement('div');
+    bar.className='mini-bar';
+    bar.style.height = (v/max*100)+'%';
+    bar.style.animationDelay = (i*0.07)+'s';
+    bar.title='₹'+fmt(v);
+    c.appendChild(bar);
+    const lbl = document.createElement('span');
+    lbl.textContent = chartWeeks[i];
+    l.appendChild(lbl);
+  });
+}
+
+/* ══════════════════════════════════════
+   ANALYTICS CHART
+══════════════════════════════════════ */
+const months = ['Jan','Feb','Mar','Apr','May','Jun'];
+const monthData = [9200,10500,8800,11200,10000,12200];
+
+function renderAnalytics() {
+  const max = Math.max(...monthData);
+  const c = document.getElementById('analytics-chart');
+  const l = document.getElementById('analytics-labels');
+  c.innerHTML=''; l.innerHTML='';
+  monthData.forEach((v,i)=>{
+    const wrap = document.createElement('div');
+    wrap.style.cssText='flex:1;display:flex;flex-direction:column;align-items:center;gap:6px';
+    const bar = document.createElement('div');
+    bar.style.cssText=`width:100%;border-radius:8px 8px 0 0;background:linear-gradient(to top,var(--accent),var(--accent2));opacity:0.75;height:${(v/max*100)}%;transition:opacity 0.2s;`;
+    bar.style.animation=`barGrow 0.8s cubic-bezier(0.22,1,0.36,1) ${i*0.07}s both`;
+    bar.addEventListener('mouseenter',()=>bar.style.opacity='1');
+    bar.addEventListener('mouseleave',()=>bar.style.opacity='0.75');
+    bar.title='₹'+fmt(v);
+    wrap.appendChild(bar);
+    c.appendChild(wrap);
+
+    const lbl = document.createElement('span');
+    lbl.style.cssText='flex:1;font-size:11px;color:var(--text3);text-align:center';
+    lbl.textContent=months[i];
+    l.appendChild(lbl);
+  });
+
+  // Category breakdown
+  const cats = {'Food & Dining':1505,'Shopping':1499,'Bills':5850,'Entertainment':1129,'Travel':220,'Health':340,'Education':999};
+  const total = Object.values(cats).reduce((a,b)=>a+b,0);
+  const cb = document.getElementById('cat-bars');
+  cb.innerHTML='';
+  const colors=['var(--accent2)','var(--green)','var(--gold)','var(--red)','#60a5fa','#f472b6','#34d399'];
+  Object.entries(cats).forEach(([cat,val],i)=>{
+    const pct = (val/total*100).toFixed(1);
+    cb.innerHTML += `
+      <div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
+          <span>${cat}</span>
+          <span style="color:var(--text2)">₹${fmt(val)} (${pct}%)</span>
+        </div>
+        <div style="height:6px;background:var(--surface2);border-radius:20px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:${colors[i]};border-radius:20px;animation:fillAnim 1.2s cubic-bezier(0.22,1,0.36,1) ${i*0.07}s both"></div>
+        </div>
+      </div>`;
+  });
+}
+
+/* ══════════════════════════════════════
+   RECENT TX (overview)
+══════════════════════════════════════ */
+function renderRecentTx() {
+  const el = document.getElementById('recent-tx');
+  el.innerHTML='';
+  state.transactions.slice(0,5).forEach((tx,i)=>{
+    const icon = catIcons[tx.cat]||'fa-circle';
+    el.innerHTML += `
+      <div class="tx-item" style="animation-delay:${i*0.06}s">
+        <div class="tx-icon" style="background:${catColors[tx.cat]||'rgba(255,255,255,0.08)'};color:${catIconColors[tx.cat]||'var(--text2)'}">
+          <i class="fa ${icon}"></i>
+        </div>
+        <div class="tx-info">
+          <div class="tx-name">${tx.name}</div>
+          <div class="tx-date">${tx.date} • ${tx.cat}</div>
+        </div>
+        <div class="tx-amount ${tx.type}">${tx.type==='credit'?'+':'-'}₹${fmt(tx.amt)}</div>
+      </div>`;
+  });
+}
+
+/* ══════════════════════════════════════
+   ALL TX TABLE
+══════════════════════════════════════ */
+let currentFilter = 'all';
+
+function renderAllTx(filter) {
+  currentFilter = filter;
+  const tbody = document.getElementById('tx-tbody');
+  tbody.innerHTML='';
+  const list = state.transactions.filter(t=>{
+    if(filter==='all') return true;
+    if(filter==='credit') return t.type==='credit';
+    if(filter==='debit') return t.type==='debit';
+    if(filter==='done') return t.status==='done';
+    if(filter==='pend') return t.status==='pend';
+    return true;
+  });
+  document.getElementById('tx-count-label').textContent = list.length + ' transactions';
+  list.forEach((tx,i)=>{
+    const icon = catIcons[tx.cat]||'fa-circle';
+    const sc = tx.status==='done'?'done':tx.status==='pend'?'pend':'fail';
+    const sl = tx.status==='done'?'Completed':tx.status==='pend'?'Pending':'Failed';
+    tbody.innerHTML += `
+      <tr style="animation-delay:${i*0.04}s">
+        <td style="color:var(--text3)">#${tx.id}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:32px;height:32px;border-radius:9px;background:${catColors[tx.cat]||''};display:flex;align-items:center;justify-content:center;color:${catIconColors[tx.cat]||'var(--text2)'};font-size:13px;flex-shrink:0">
+              <i class="fa ${icon}"></i>
+            </div>
+            <div>
+              <div style="font-weight:600">${tx.name}</div>
+              ${tx.note?`<div style="font-size:11px;color:var(--text3)">${tx.note}</div>`:''}
+            </div>
+          </div>
+        </td>
+        <td style="color:var(--text2)">${tx.date}</td>
+        <td><span style="font-size:11px;color:var(--text2)">${tx.cat}</span></td>
+        <td class="tx-amount ${tx.type}" style="font-family:'Syne',sans-serif;font-weight:700">
+          ${tx.type==='credit'?'+':'-'}₹${fmt(tx.amt)}
+        </td>
+        <td><span class="status-chip ${sc}">${sl}</span></td>
+      </tr>`;
+  });
+}
+
+function filterTx(f, el) {
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  if(el) el.classList.add('active');
+  renderAllTx(f);
+}
+
+function exportTx() {
+  showToast('success','Exported!','CSV downloaded (demo)');
+}
+
+/* ══════════════════════════════════════
+   SEND MONEY
+══════════════════════════════════════ */
+function doSend() {
+  const name   = document.getElementById('rec-name').value.trim();
+  const acc    = document.getElementById('rec-acc').value.trim();
+  const amount = parseInt(document.getElementById('send-amount').value);
+  const cat    = document.getElementById('send-cat').value;
+  const note   = document.getElementById('send-note').value.trim();
+
+  if(!name || !acc) { showToast('error','Missing Info','Please fill recipient details'); return; }
+  if(!amount || amount<=0) { showToast('error','Invalid Amount','Enter a valid amount'); return; }
+  if(amount > state.balance) { showToast('error','Insufficient Balance','₹'+fmt(state.balance)+' available'); return; }
+
+  state.balance  -= amount;
+  state.expense  += amount;
+  state.savings   = state.income - state.expense;
+  if(state.savings < 0) state.savings = 0;
+
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-IN',{year:'numeric',month:'2-digit',day:'2-digit'}).split('/').reverse().join('-')
+                  + ' ' + now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false});
+
+  const newTx = {
+    id:    state.transactions.length+1,
+    name:  'Sent to '+name,
+    cat:   cat,
+    type:  'debit',
+    amt:   amount,
+    date:  dateStr,
+    status:'done',
+    note:  note||undefined,
+  };
+  state.transactions.unshift(newTx);
+
+  document.getElementById('send-amount').value='';
+  document.getElementById('rec-name').value='';
+  document.getElementById('rec-acc').value='';
+  document.getElementById('send-note').value='';
+
+  renderStats();
+  renderRecentTx();
+  renderAllTx(currentFilter);
+  renderAnalytics();
+
+  showToast('success','Money Sent!','₹'+fmt(amount)+' sent to '+name);
+
+  localStorage.setItem('nexbank_balance',    state.balance);
+  localStorage.setItem('nexbank_expense',    state.expense);
+  localStorage.setItem('nexbank_savings',    state.savings);
+  localStorage.setItem('nexbank_transactions', JSON.stringify(state.transactions));
+}
+
+/* ══════════════════════════════════════
+   RECEIVE DEMO
+══════════════════════════════════════ */
+function receiveDemo() {
+  const amt = 1000;
+  state.balance += amt;
+  state.income  += amt;
+  state.savings  = state.balance;
+
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-IN',{year:'numeric',month:'2-digit',day:'2-digit'}).split('/').reverse().join('-')
+                  + ' ' + now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false});
+
+  state.transactions.unshift({
+    id: state.transactions.length+1,
+    name:'Received from Demo',
+    cat:'Income', type:'credit',
+    amt:amt, date:dateStr, status:'done',
+  });
+
+  renderStats();
+  renderRecentTx();
+  renderAllTx(currentFilter);
+  showToast('success','Received ₹1,000','Added to your balance');
+  localStorage.setItem('nexbank_balance', state.balance);
+}
+
+/* ══════════════════════════════════════
+   NAV
+══════════════════════════════════════ */
+function showSection(name, el) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  if(el) el.classList.add('active');
+  const titles={overview:'Overview',transactions:'Transactions',transfer:'Send Money',analytics:'Analytics',profile:'My Profile'};
+  document.getElementById('page-title').textContent = titles[name]||name;
+}
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+let toastTimer;
+function showToast(type, msg, sub) {
+  clearTimeout(toastTimer);
+  const t = document.getElementById('toast');
+  const icon = document.getElementById('toast-icon');
+  icon.className = 'toast-icon '+type;
+  icon.innerHTML = type==='success'
+    ? '<i class="fa fa-check"></i>'
+    : '<i class="fa fa-triangle-exclamation"></i>';
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-sub').textContent = sub||'';
+  t.classList.add('show');
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 3200);
+}
+
+/* ══════════════════════════════════════
+   THEME
+══════════════════════════════════════ */
+function toggleTheme() {
+  const html = document.documentElement;
+  html.setAttribute('data-theme', html.getAttribute('data-theme')==='dark' ? 'light' : 'dark');
+  localStorage.setItem('nexbank_theme', html.getAttribute('data-theme'));
+}
+
+/* ── INIT THEME & SAVED DATA ── */
+(function(){
+  const saved = localStorage.getItem('nexbank_theme');
+  if(saved) document.documentElement.setAttribute('data-theme', saved);
+
+  const savedBal = localStorage.getItem('nexbank_balance');
+  const savedTx  = localStorage.getItem('nexbank_transactions');
+  if(savedBal) state.balance = parseInt(savedBal);
+  if(savedTx)  { try{ const t=JSON.parse(savedTx); if(t.length>seed.length) state.transactions=t; }catch(e){} }
+})();
+</script>
+</body>
+</html>
